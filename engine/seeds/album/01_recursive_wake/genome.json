@@ -1,0 +1,9 @@
+{
+  "seed_offset": 0,
+  "math_start_offset": 6,
+  "math_pulse_scale": 1.12,
+  "math_form_block_scale": 1.28,
+  "mod_depth_scale": 1.18,
+  "reverb_decay_scale": 1.08,
+  "master_glue": 0.41
+}

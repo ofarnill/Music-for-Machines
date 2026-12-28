@@ -1,0 +1,132 @@
+[meta]
+title = "Golden Surprise"
+bpm = 118
+seed = 505
+tail_seconds = 4
+tuning = "just"
+tuning_root = "e"
+
+[tracks.lead]
+instrument = "soft_sine"
+generate = { type = "infinity_series", scale = ["e4","g4","a4","b4","d5"], steps = 16, pulses = 9, cycles = 16, surprise = { action = "octave", count = 7 } }
+tone = { series = "golden", partials = 4, tilt = 2.0, attack_ms = 3, decay_ms = 220, sustain = 0.25, release_ms = 320, velocity_color = 0.6 }
+modulation = [
+    { target = "filter_hz", curve = { shape = "fractal", bars = 4, depth = 2200 } },
+    { target = "cutoff_hz", curve = { shape = "sine", bars = 8, depth = 1100 } },
+    { target = "decay_ms", curve = { shape = "fractal", bars = 2, depth = 180 } },
+    { target = "velocity", curve = { shape = "infinity_series", bars = 0.25, depth = 0.3 } },
+    { target = "delay_send", curve = { shape = "swell", bars = 4, depth = 0.2 } },
+    { target = "gain_db", curve = { shape = "drift", bars = 0.5, depth = 1.5 } },
+]
+
+[tracks.pad]
+instrument = "ambient_pad"
+pattern = "<[e3,g3,b3,f#4] [c3,e3,g3,b3] [a2,c3,e3,g3] [b2,d3,f#3,a3]>/2"
+modulation = [
+    { target = "cutoff_hz", curve = { shape = "fractal", bars = 8, depth = 1500 } },
+    { target = "detune", curve = { shape = "sine", bars = 5, depth = 0.004 } },
+    { target = "warmth", curve = { shape = "drift", bars = 3, depth = 0.6 } },
+]
+
+[tracks.bass]
+instrument = "sub_bass"
+generate = { type = "sequence", sequence = "primes", tokens = ["~","e2"], steps = 8, cycles = 16, surprise = { action = "rest", count = 5 } }
+
+[tracks.kick]
+instrument = "tr606"
+generate = { type = "sequence", sequence = "thue_morse", tokens = ["bd","~"], steps = 8, cycles = 8, surprise = { action = "ratchet", count = 5 } }
+
+[tracks.snare]
+instrument = "tr606"
+pattern = "~ sd ~ sd"
+
+[tracks.hats]
+instrument = "tr606"
+generate = { type = "sequence", sequence = "primes", tokens = ["ch","ch"], steps = 16, cycles = 8, surprise = { action = "rest", count = 21 } }
+modulation = [
+    { target = "vocoder_release_ms", curve = { shape = "drift", bars = 0.5, depth = 70 } },
+    { target = "vocoder_wet", curve = { shape = "drift", bars = 2, depth = 0.09 } },
+    { target = "filter_hz", curve = { shape = "fractal", bars = 4, depth = 3200 } },
+    { target = "velocity", curve = { shape = "sample_and_hold", bars = 0.125, depth = 0.3 } },
+    { target = "drum_decay", curve = { shape = "drift", bars = 0.375, depth = 0.5 } },
+    { target = "pitch_semitones", curve = { shape = "sample_and_hold", bars = 0.125, depth = 2.0 } },
+    { target = "comb_delay_ms", curve = { shape = "triangle", bars = 3, depth = 2.2 } },
+    { target = "gain_db", curve = { shape = "fractal", bars = 2, depth = 3 } },
+]
+
+[[arrangement.sections]]
+name = "Expect"
+cycles = 4
+tracks = ["lead","pad"]
+
+[[arrangement.sections]]
+name = "Confirm"
+cycles = 8
+tracks = ["lead","pad","bass","kick","hats"]
+
+[[arrangement.sections]]
+name = "Withhold"
+cycles = 2
+tracks = ["pad"]
+
+[[arrangement.sections]]
+name = "Reward"
+cycles = 10
+tracks = ["lead","pad","bass","kick","snare","hats"]
+automation = { lead = { cutoff_hz = 6500 } }
+[[arrangement.sections]]
+name = "Out"
+cycles = 3
+tracks = ["lead","pad"]
+
+[mix]
+delay_feedback_lfo = { shape = "fractal", bars = 8, depth = 0.18 }
+delay_wow_lfo = { shape = "drift", bars = 3.5, depth = 0.2 }
+tape_warble = { wow_hz = 0.31, wow_cents = 6, flutter_hz = 6.1, flutter_cents = 1.8, drift_cents = 3 }
+noise_bed = { level_db = -46 }
+return_sidechain = { depth_db = 3.5, attack_ms = 8, hold_ms = 30, recovery_ms = 260 }
+
+[mix.tracks.lead]
+gain_db = -11
+hpf_hz = 140
+delay_send = 0.25
+reverb_send = 0.3
+filter = { mode = "lowpass", cutoff_hz = 3800, resonance = 0.9 }
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.pad]
+gain_db = -16
+hpf_hz = 110
+reverb_send = 0.45
+duck = 0.25
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.bass]
+gain_db = -10
+hpf_hz = 25
+sidechain = { depth_db = 4 }
+bass_harmonics_db = -16
+
+[mix.tracks.kick]
+gain_db = -7
+hpf_hz = 23
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.snare]
+gain_db = -12
+hpf_hz = 115
+reverb_send = 0.2
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.hats]
+gain_db = -15
+hpf_hz = 420
+room_send = 0.3
+filter = { mode = "lowpass", cutoff_hz = 8500, resonance = 0.9 }
+comb = { delay_ms = 4.1, feedback = 0.45, feedforward = 0.8, damping_hz = 6200, stereo_spread = 0.16, wet = 0.14 }
+vocoder = { bands = 14, low_hz = 400, high_hz = 14000, carrier = "white", attack_ms = 0.66, release_ms = 91, wet = 0.32, depth = 1.05, enhance = 0.32 }
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[master]
+target_lufs = -14
+analog = { drive_db = 8, bias = 0.18, saturation_mix = 0.5, head_db = 0.5, body_db = 0.8, cutoff_hz = 16500, soften = 0.15 }

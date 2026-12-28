@@ -1,0 +1,461 @@
+[meta]
+title = "Midnight 606"
+bpm = 110
+sample_rate = 48000
+seed = 6061989
+tail_seconds = 5.45
+
+[groove]
+transforms = [{ type = "swing", amount = 0.19 }]
+
+[tracks.kick]
+instrument = "tr606"
+pattern = "<[bd ~ ~ bd ~ ~ bd ~] [bd ~ ~ ~ ~ bd ~ ~] [bd ~ bd ~ ~ ~ bd ~] [bd ~ ~ bd ~ ~ ~ bd]>"
+
+[tracks.snare]
+instrument = "tr606"
+pattern = "~ sd ~ sd"
+transforms = [{ type = "micro_shift", ms = 6.0 }]
+modulation = [
+    { target = "drum_tone", curve = { shape = "drift", bars = 3, depth = 0.42 } },
+    { target = "drum_decay", curve = { shape = "drift", bars = 1.5, depth = 0.16 } },
+    { target = "pitch_semitones", curve = { shape = "drift", bars = 2.5, depth = 0.28 } },
+    { target = "room_send", curve = { shape = "swell", bars = 4, phase = 0.63, depth = 0.16 } },
+]
+
+[tracks.snare_roll]
+instrument = "tr606"
+pattern = "~"
+drums = { snare_noise_ms = 60 }
+
+[tracks.snare_ring]
+instrument = "tr606"
+pattern = "~"
+drums = { snare_noise_ms = 115 }
+
+[tracks.clap]
+instrument = "tr606"
+pattern = "<~ [~@13 cp ~@2] ~ ~ ~ ~ ~ ~>"
+straight = true
+
+[tracks.hats]
+instrument = "tr606"
+pattern = "<[ch(5,8,1),~ ~ ~ oh] [ch(5,8),~ ~ oh ~] [ch(7,12,2),~ ~ ~ oh] [ch(5,8),~ ~ oh ~]>"
+straight = true
+transforms = [{ type = "swing_ms", ms = 14 }, { type = "humanize", timing_ms = 0, velocity = 0.30 }]
+snare_collision = "halve"
+drums = { closed_hat_pan = -0.15, open_hat_pan = 0.15 }
+modulation = [
+    { target = "filter_hz", curve = { shape = "triangle", bars = 2, phase = 0.23, depth = 3350 } },
+    { target = "resonance", curve = { shape = "sine", bars = 4, phase = 0.2, depth = 0.38 } },
+    { target = "drum_decay", curve = { shape = "drift", bars = 0.375, depth = 0.55 } },
+    { target = "pitch_semitones", curve = { shape = "sample_and_hold", bars = 0.125, phase = 0.23, depth = 2.4 } },
+    { target = "velocity", curve = { shape = "sample_and_hold", bars = 0.125, phase = 0.36, depth = 0.32 } },
+    { target = "vocoder_release_ms", curve = { shape = "drift", bars = 0.5, phase = 0.31, depth = 76 } },
+    { target = "vocoder_wet", curve = { shape = "drift", bars = 2, phase = 0.17, depth = 0.09 } },
+    { target = "drum_tone", curve = { shape = "sine", bars = 2.5, depth = 0.60 } },
+    { target = "comb_delay_ms", curve = { shape = "triangle", bars = 2, depth = 2.3 } },
+    { target = "comb_wet", curve = { shape = "sine", bars = 4, phase = 0.35, depth = 0.12 } },
+]
+
+[tracks.sparks]
+instrument = "tr606"
+pattern = "<~ [~ ~ [lt ht?0.4] ~] [cy ~ ~ ~] [~ ~ ~ ht]>"
+transforms = [{ type = "humanize", timing_ms = 8.0, velocity = 0.28 }]
+modulation = [
+    { target = "filter_hz", curve = { shape = "sine", bars = 3, depth = 2450 } },
+    { target = "comb_delay_ms", curve = { shape = "sine", bars = 3, phase = 0.4, depth = 2.75 } },
+    { target = "room_send", curve = { shape = "swell", bars = 4, phase = 0.55, depth = 0.32 } },
+]
+
+[tracks.rim]
+instrument = "tr606"
+pattern = "{rs ~ ~ rs ~ ~ ~}%16"
+straight = true
+snare_collision = "skip"
+modulation = [
+    { target = "pitch_semitones", curve = { shape = "sample_and_hold", bars = 0.375, phase = 0.2, depth = 0.55 } },
+    { target = "drum_decay", curve = { shape = "drift", bars = 0.875, depth = 0.23 } },
+    { target = "velocity", curve = { shape = "drift", bars = 0.625, depth = 0.16 } },
+    { target = "room_send", curve = { shape = "sine", bars = 3.5, depth = 0.25 } },
+    { target = "delay_send", curve = { shape = "swell", bars = 7, phase = 0.27, depth = 0.30 } },
+]
+
+[tracks.rim_cue]
+instrument = "tr606"
+pattern = "~"
+straight = true
+
+[tracks.sub]
+instrument = "sub_bass"
+pattern = "<[c2@2 ~ c2 ~ g1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>"
+tone = { attack_ms = 25, decay_ms = 210, sustain = 0.74, release_ms = 160, cutoff_hz = 480, glide_ms = 67, spread = 0 }
+modulation = [
+    { target = "warmth", curve = { shape = "sine", bars = 4, depth = 0.30 } },
+    { target = "warmth", curve = { shape = "drift", bars = 7, depth = 0.22 } },
+]
+
+[tracks.chimes]
+instrument = "soft_sine"
+pattern = "<[~ d5 ~ ~] [~ ~ eb5 ~] [~ c5 ~ g5] ~>"
+tone = { attack_ms = 29, decay_ms = 260, sustain = 0.32, release_ms = 370, cutoff_hz = 2600, drift = 0.46, spread = 0.62, pm_attack_index = 0.38, velocity_color = 0.82 }
+transforms = [{ type = "humanize", timing_ms = 8.0, velocity = 0.24 }]
+modulation = [
+    { target = "cutoff_hz", curve = { shape = "sine", bars = 2, phase = 0.77, depth = 1250 } },
+    { target = "filter_hz", curve = { shape = "sine", bars = 3.25, phase = 0.70, depth = 2050 } },
+    { target = "resonance", curve = { shape = "swell", bars = 3.25, phase = 0.59, depth = 0.47 } },
+    { target = "attack_ms", curve = { shape = "drift", bars = 0.48, phase = 0.32, depth = 33 } },
+    { target = "decay_ms", curve = { shape = "sine", bars = 1.7, phase = 0.46, depth = 125 } },
+    { target = "release_ms", curve = { shape = "swell", bars = 2.65, phase = 0.36, depth = 330 } },
+    { target = "velocity", curve = { shape = "sine", bars = 0.79, phase = 0.12, depth = 0.23 } },
+    { target = "warmth", curve = { shape = "sine", bars = 3, phase = 0.08, depth = 0.68 } },
+    { target = "warmth", curve = { shape = "drift", bars = 0.875, depth = 0.25 } },
+    { target = "pitch_semitones", curve = { shape = "drift", bars = 2.5, depth = 0.055 } },
+    { target = "pm_index", curve = { shape = "swell", bars = 4, phase = 0.62, depth = 0.48 } },
+    { target = "reverb_send", curve = { shape = "sine", bars = 2, phase = 0.25, depth = 0.21 } },
+]
+
+[tracks.chime_echo]
+instrument = "soft_sine"
+pattern = "<~ ~ ~ [~ ~ f5 ~]>"
+tone = { attack_ms = 19, decay_ms = 235, sustain = 0.30, release_ms = 470, cutoff_hz = 3600, drift = 0.46, spread = 0.62, pm_attack_index = 0.34, velocity_color = 0.76 }
+transforms = [{ type = "humanize", timing_ms = 6.0, velocity = 0.19 }]
+modulation = [
+    { target = "warmth", curve = { shape = "sine", bars = 4, phase = 0.41, depth = 0.74 } },
+    { target = "attack_ms", curve = { shape = "drift", bars = 0.87, depth = 20 } },
+    { target = "decay_ms", curve = { shape = "sine", bars = 2.25, phase = 0.21, depth = 100 } },
+    { target = "release_ms", curve = { shape = "drift", bars = 1.4, depth = 230 } },
+    { target = "filter_hz", curve = { shape = "drift", bars = 1.5, depth = 1450 } },
+    { target = "resonance", curve = { shape = "swell", bars = 2.35, depth = 0.45 } },
+    { target = "pm_index", curve = { shape = "swell", bars = 2.5, depth = 0.45 } },
+    { target = "detune", curve = { shape = "swell", bars = 4, phase = 0.33, depth = 0.005 } },
+    { target = "delay_send", curve = { shape = "swell", bars = 4, phase = 0.60, depth = 0.45 } },
+    { target = "reverb_send", curve = { shape = "sine", bars = 3, depth = 0.22 } },
+]
+
+[tracks.keys]
+instrument = "soft_sine"
+pattern = "<[[c3,eb4,g4,d5]@2 ~ [g3,bb3,eb4]] [[ab2,c4,eb4,g4]@2 ~ [eb3,g3,bb3]] [[f3,ab3,c4,g4]@2 ~ [c4,eb4,g4]] [[bb2,ab3,c4,f4]@2 ~ [f3,ab3,d4]]>"
+tone = { attack_ms = 35, decay_ms = 410, sustain = 0.36, release_ms = 480, cutoff_hz = 1800, drift = 0.43, spread = 0.73 }
+modulation = [
+    { target = "cutoff_hz", curve = { shape = "sine", bars = 4, phase = 0.81, depth = 700 } },
+    { target = "filter_hz", curve = { shape = "sine", bars = 4, phase = 0.79, depth = 950 } },
+    { target = "resonance", curve = { shape = "sine", bars = 8, phase = 0.20, depth = 0.28 } },
+    { target = "warmth", curve = { shape = "drift", bars = 3, depth = 0.80 } },
+    { target = "detune", curve = { shape = "swell", bars = 8, phase = 0.59, depth = 0.007 } },
+    { target = "comb_delay_ms", curve = { shape = "sine", bars = 4.5, phase = 0.61, depth = 2.6 } },
+    { target = "reverb_send", curve = { shape = "sine", bars = 4, phase = 0.6, depth = 0.17 } },
+]
+
+[tracks.pad]
+instrument = "ambient_pad"
+pattern = "<[c3,g3,eb4] [ab2,eb3,c4] [f3,c4,ab4] [bb2,f3,d4]>"
+tone = { attack_ms = 690, decay_ms = 800, sustain = 0.70, release_ms = 1750, cutoff_hz = 680, drift = 0.58, spread = 0.92 }
+modulation = [
+    { target = "cutoff_hz", curve = { shape = "sine", bars = 8, phase = 0.94, depth = 265 } },
+    { target = "filter_hz", curve = { shape = "sine", bars = 8, phase = 0.86, depth = 760 } },
+    { target = "resonance", curve = { shape = "sine", bars = 5, phase = 0.19, depth = 0.33 } },
+    { target = "warmth", curve = { shape = "sine", bars = 4, phase = 0.33, depth = 0.84 } },
+    { target = "warmth", curve = { shape = "drift", bars = 1.75, depth = 0.28 } },
+    { target = "pitch_semitones", curve = { shape = "drift", bars = 3.5, depth = 0.068 } },
+    { target = "detune", curve = { shape = "swell", bars = 8, phase = 0.10, depth = 0.010 } },
+    { target = "comb_delay_ms", curve = { shape = "sine", bars = 7, phase = 0.7, depth = 2.8 } },
+    { target = "comb_wet", curve = { shape = "sine", bars = 4, phase = 0.60, depth = 0.13 } },
+    { target = "reverb_send", curve = { shape = "sine", bars = 8, phase = 0.49, depth = 0.19 } },
+]
+
+[arrangement]
+cues = [
+    # Opening and early glimpses of the hook.
+    { bar = 5, beat = 2, track = "chimes", token = "g4", velocity = 0.62, gate_beats = 0.42 },
+    { bar = 5, beat = 4, track = "chime_echo", token = "eb5", velocity = 0.57, gate_beats = 0.55 },
+    { bar = 17, beat = 1.5, track = "chimes", token = "g4", velocity = 0.73, gate_beats = 0.45 },
+    { bar = 17, beat = 2.75, track = "chimes", token = "d5", velocity = 0.78, gate_beats = 0.32 },
+    { bar = 17, beat = 3.5, track = "chime_echo", token = "eb5", velocity = 0.73, gate_beats = 0.70 },
+    { bar = 19, beat = 2, track = "chimes", token = "c5", velocity = 0.73, gate_beats = 0.65 },
+    { bar = 19, beat = 4, track = "chime_echo", token = "g5", velocity = 0.65, gate_beats = 0.55 },
+    # Moved backbeats, and a softer ghost where the return drops the clap.
+    { bar = 15, beat = 4.5, offset_ms = 32, track = "snare", token = "sd", velocity = 0.70 },
+    { bar = 31, beat = 4.5, offset_ms = 32, track = "snare", token = "sd", velocity = 0.70, delay_throw = 0.44 },
+    { bar = 59, beat = 4.5, offset_ms = 32, track = "snare", token = "sd", velocity = 0.70 },
+    { bar = 67, beat = 4.5, offset_ms = 32, track = "snare", token = "sd", velocity = 0.70, delay_throw = 0.58 },
+    { bar = 58, beat = 3.75, track = "snare_roll", token = "sd", velocity = 0.30 },
+    { bar = 66, beat = 3.75, track = "snare_roll", token = "sd", velocity = 0.30 },
+    # Short-short-ring: the crash drops out before the hush.
+    { bar = 40, beat = 4, track = "snare_roll", token = "sd", velocity = 1.00 },
+    { bar = 40, beat = 4, offset_ms = 105, track = "snare_roll", token = "sd", velocity = 0.65 },
+    { bar = 40, beat = 4, offset_ms = 175, track = "snare_ring", token = "sd", velocity = 0.40, delay_throw = 0.65 },
+    # The rim takes the E-flat's place once, then gets its answer.
+    { bar = 42, beat = 2, track = "rim_cue", token = "rs", velocity = 0.78 },
+    { bar = 46, beat = 3, track = "rim_cue", token = "rs", velocity = 0.79, delay_throw = 0.58 },
+    { bar = 50, beat = 2, track = "rim_cue", token = "rs", velocity = 0.74 },
+    { bar = 52, beat = 3, track = "chimes", token = "f5", velocity = 0.78, gate_beats = 0.32 },
+    { bar = 52, beat = 3.5, track = "chimes", token = "g5", velocity = 0.84, gate_beats = 0.35 },
+    { bar = 52, beat = 4, track = "chime_echo", token = "bb5", velocity = 0.90, gate_beats = 1.8 },
+    { bar = 52, beat = 4.54, track = "rim_cue", token = "rs", velocity = 0.40 },
+    { bar = 52, beat = 4.70, track = "rim_cue", token = "rs", velocity = 0.65 },
+    { bar = 52, beat = 4.89, track = "rim_cue", token = "rs", velocity = 1.00, delay_throw = 0.45 },
+    { bar = 54, beat = 2, track = "chime_echo", token = "bb4", velocity = 0.84, gate_beats = 0.72 },
+    { bar = 73, beat = 2, track = "chimes", token = "g4", velocity = 0.78, gate_beats = 0.46 },
+    { bar = 73, beat = 4, track = "chime_echo", token = "eb5", velocity = 0.75, gate_beats = 0.64 },
+    { bar = 74, beat = 2, track = "rim_cue", token = "rs", velocity = 0.74, delay_throw = 0.62 },
+]
+
+[[arrangement.sections]]
+name = "Intro — lights through rain"
+cycles = 8
+tracks = ["pad", "keys", "sparks"]
+patterns = { pad = "<[c3,g3,bb3,eb4,d5]@2 [eb3,bb3,d4,g4,a4]@1.5 [eb3,bb3]@0.5 [ab2,eb3,g4,bb4] [f3,ab3,eb4,g4,bb4]@1.5 [db3,ab3,c4,eb4,f4] ~@0.5>", keys = "<~@2.5 [d4,a4]@0.75 ~@1.75 [c4,eb4]@0.5 ~@1.5 [ab3,c4]@0.5 ~@0.5>", sparks = "<[cy ~ ~ ~] ~ ~ ~ ~ ~ ~ ~>" }
+automation = { pad = { cutoff_hz = 1300, filter_hz = 2400, gain_db = -15, comb_wet = 0.23 }, keys = { reverb_send = 0.56, comb_wet = 0.21 } }
+fill = { cycles = 1, patterns = { sparks = "[~ ~ lt [rim ht]]" } }
+
+[[arrangement.sections]]
+name = "Groove A — sodium streets"
+cycles = 16
+tracks = ["kick", "snare", "clap", "hats", "sparks", "sub", "pad"]
+patterns = { snare = "<[~ sd ~ sd]*14@14 [~ sd ~ ~] [~ sd ~ sd]>", pad = "<~@8 [c3,g3,eb4,d5]@2 [g3,bb3,f4,a4]@1.5 ~@0.5 [eb3,bb3,d4,g4]@2 [ab3,c4,eb4,g4]@1.5 [ab3,eb4]@0.5 [f3,ab3,eb4,g4] [c3,g3,bb3,eb4] [ab3,bb3,c4,eb4,g4]@2 [f3,bb3,eb4,g4]@1.5 [bb2,f3,c4]@0.5 [bb2,f3,ab3,d4]@2>", sub = "<~@8 [c2@2 ~ c2 ~ g1 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [g1@2 ~ g2 ~ d2 ~ ~] [g1@2 ~ g2 ~ d2 ~ ~] [eb2@2 ~ eb2 ~ bb1 ~ ~] [eb2@2 ~ eb2 ~ bb1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { pad = { cutoff_hz = 1850, filter_hz = 2950, reverb_send = 0.40, gain_db = -20, comb_wet = 0.35 }, hats = { filter_hz = 7200, comb_wet = 0.09 }, sub = { warmth = 0.09 } }
+fill = { cycles = 1, patterns = { kick = "bd ~ ~ bd ~ bd ~ ~", sparks = "[~ ~ [lt*2] [rim ht*2]]", hats = "[ch*8,~ ~ oh ~]" } }
+
+[[arrangement.sections]]
+name = "Melodic B — the hook"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "sub", "chimes", "chime_echo", "keys"]
+patterns = { keys = "<[c3,g3,eb4,bb4,d5]@1.5 [g3,bb3,d4,f4]@0.5 [ab3,eb4,g4,bb4] [bb2,f3,ab3,c4]>", sub = "<[c2@2 ~ c2 ~ g1 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { chimes = { cutoff_hz = 4000, gain_db = -12, reverb_send = 0.20 }, keys = { reverb_send = 0.34, cutoff_hz = 2400, gain_db = -20, filter_hz = 2600, comb_wet = 0.10 } }
+
+[[arrangement.sections]]
+name = "Melodic B — the aerials"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "sparks", "sub", "chimes", "chime_echo", "keys"]
+patterns = { snare = "<[~ sd ~ sd] [~ sd ~ sd] [~ sd ~ ~] [~ sd ~ sd]>", chimes = "<[~ g4 [~ d5] eb5 ~ bb4 ~ [g4 ~]] [~ eb5 ~ c5 ~ [g4 bb4] ~ ab4] [~ f4 [~ c5] eb5 ~ g5 ~ c5] [~ d5 ~ f5 ~ [c5 bb4] ~ ~]>", chime_echo = "<~ ~ ~ [~@7 d5]>", keys = "<[eb3,g3,bb3,d4,f4] [ab3,c4,eb4,g4,bb4] [c3,g3,bb3,eb4,f4]@1.5 [bb2,f3,c4,d4]@0.5>", sub = "<[eb2@2 ~ eb2 ~ bb1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { chimes = { cutoff_hz = 5600 }, keys = { cutoff_hz = 3100, gain_db = -18, filter_hz = 3900, comb_wet = 0.25 }, hats = { resonance = 1.18 } }
+
+[[arrangement.sections]]
+name = "Melodic B — chords answer"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "sparks", "sub", "chimes", "keys"]
+patterns = { chimes = "<[~ g4 [~ d5] eb5 ~ bb4 ~ [g4 ~]] [~ eb5 ~ c5 ~ [g4 bb4] ~ ab4] ~ ~>", keys = "<[c3,g3,eb4,d5] [ab3,eb4,g4,bb4] [db3,ab3,c4,f4]@1.5 [eb3,bb3]@0.5>", sub = "<[c2@2 ~ c2 ~ g1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [db2@2 ~ db2 ~ ab1 ~ ~] [db2@2 ~ db2 ~ eb2 ~ ~]>" }
+
+[[arrangement.sections]]
+name = "Melodic B — into the hush"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "sparks", "sub", "chimes", "chime_echo", "keys"]
+patterns = { chimes = "<[~ g4 [~ d5] eb5 ~ bb4 ~ [g4 ~]] [~ eb5 ~ c5 ~ [g4 bb4] ~ ~] [~ f4 [~ c5] eb5 ~ g5 ~ ~] [~ d5 ~ f5 ~ [c5 bb4] ~ ~]>", chime_echo = "<~ [~@7 ab4] [~@7 c5] ~>", keys = "<[eb3,bb3,d4,g4] [ab3,eb4,g4,bb4] [f3,ab3,c4,eb4,g4]@1.5 [bb2,f3,ab3,d4]@0.5>", sub = "<[eb2@2 ~ eb2 ~ bb1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { hats = { filter_hz = 4300, comb_wet = 0.27, vocoder_wet = 0.43 }, keys = { filter_hz = 1650, resonance = 1.18, comb_wet = 0.47 }, chimes = { reverb_send = 0.26 } }
+fill = { cycles = 1, patterns = { kick = "[bd ~ ~ bd] ~ ~ ~", snare = "~ sd ~ ~", hats = "~", sparks = "~", chimes = "~ d5 ~ ~" } }
+
+[[arrangement.sections]]
+name = "Breakdown — magnetic weather"
+cycles = 8
+tracks = ["keys", "pad", "chimes", "chime_echo"]
+patterns = { keys = "<[c3,eb4,bb4,d5]@1.5 [eb3,g4,bb4]@0.5 [ab2,c4,eb4,g4] [f3,ab3,eb4,g4] [eb3,bb3,d4,g4]@2 [c3,g3,bb3,eb4] [bb2,f3,ab3,c4]>", pad = "<[c3,g3,bb3,eb4]@1.5 [eb3,bb3]@0.5 [ab2,eb3,g4,bb4] [f3,c4,ab4] [eb3,bb3,g4,d5]@1.5 [g3,bb3]@0.5 [c3,g3,eb4] [bb2,f3,c4,ab4]>", chimes = "<[~ d5 ~ ~] ~ [~ c5 ~ g5] ~>", chime_echo = "<~ [~ ~ eb5 ~] ~ [~ ~ f5 ~] ~ ~ ~ [~ ~ f5 ~]>" }
+automation = { pad = { cutoff_hz = 560, filter_hz = 1460, resonance = 1.5, reverb_send = 0.72, gain_db = -13, comb_wet = 0.51, comb_delay_ms = 6.8 }, keys = { cutoff_hz = 1220, reverb_send = 0.64, comb_wet = 0.18 }, chimes = { cutoff_hz = 2300, gain_db = -17, reverb_send = 0.16 }, chime_echo = { delay_send = 0.53 } }
+
+[[arrangement.sections]]
+name = "Breakdown — pedal tone and turn"
+cycles = 4
+tracks = ["keys", "pad", "chimes"]
+patterns = { keys = "<[f3,ab3,c4]@2 [bb2,eb3,f4] [bb2,ab3,d4]>", pad = "<[c3,f3,c4,ab4]@2 [c3,bb2,f3,eb4] [c3,bb2,ab3,d4]>", chimes = "<[~ d5 ~ ~] [~ ~ eb5 ~] [~ c5 ~ g5] ~>" }
+automation = { pad = { filter_hz = 2350, resonance = 0.94, comb_wet = 0.28 }, keys = { cutoff_hz = 1480, filter_hz = 2150, comb_wet = 0.36 }, chimes = { gain_db = -14 }, chime_echo = { delay_send = 0.40 } }
+
+[[arrangement.sections]]
+name = "Return — a lower answer"
+cycles = 8
+tracks = ["kick", "snare", "clap", "hats", "rim", "sub", "chimes", "chime_echo", "keys"]
+patterns = { snare = "<[~ sd ~ sd] [~ sd ~ sd] [~ sd ~ ~] [~ sd ~ sd]*5@5>", clap = "<~ ~ ~ ~ ~ [~@13 cp ~@2] ~ ~>", chimes = "<[~ d5 ~ ~] [~ ~ eb5 ~] [~ c5 ~ g5] ~ ~ ~ [~ c5 ~ g5] ~>", keys = "<[eb3,bb3,d4,g4] [g3,bb3,d4,f4] [ab3,c4,eb4,g4] [bb2,f3,ab3,d4] [c3,g3,eb4,bb4,d5]@2 [f3,ab3,eb4,g4]@1.5 [bb2,f3,c4]@0.5>", sub = "<[eb2@2 ~ eb2 ~ bb1 ~ ~] [g1@2 ~ g2 ~ d2 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [c2@2 ~ c2 ~ g1 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~]>" }
+automation = { keys = { cutoff_hz = 2850, gain_db = -21, reverb_send = 0.40, comb_wet = 0.11, filter_hz = 3400 }, chimes = { cutoff_hz = 3520, gain_db = -13 }, hats = { filter_hz = 8500, resonance = 0.86, comb_wet = 0.13, vocoder_wet = 0.30 } }
+
+[[arrangement.sections]]
+name = "Return — pull the floor away"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "rim", "sub", "chimes", "chime_echo"]
+patterns = { clap = "<~ ~ ~ ~ ~ [~@13 cp ~@2] ~ ~>", chimes = "<[~ d5 ~ ~] ~ [~ c5 ~ ~] ~>", sub = "<[eb2@2 ~ eb2 ~ bb1 ~ ~] [eb2@2 ~ eb2 ~ bb1 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { hats = { filter_hz = 4600, resonance = 1.15, comb_wet = 0.22 }, chime_echo = { delay_send = 0.20 }, sub = { warmth = -0.13 } }
+
+[[arrangement.sections]]
+name = "Peak — clockwork horizon"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "rim", "sub", "chimes", "chime_echo", "keys", "pad"]
+patterns.keys = "<[c3,g3,eb4,bb4,d5]@1.5 [ab3,eb4,g4,bb4]@0.5 [f3,ab3,c4,eb4,g4] [bb2,f3,ab3,d4]>"
+patterns.pad = "<[c3,g3,bb3,eb4]@1.5 [ab3,eb4]@0.5 [f3,c4,ab4,eb5] [bb2,f3,c4,d4]>"
+patterns.sub = "<[c2@2 ~ c2 ~ g1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>"
+patterns.snare = "<[~ sd ~ sd] [~ sd ~ sd] [~ sd ~ ~] [~ sd ~ sd]>"
+patterns.clap = "<~ ~ ~ ~ ~ [~@13 cp ~@2] ~ ~>"
+patterns.hats = "<[ch(7,12),~ ~ ~ oh] [ch(9,16,2),~ ~ oh ~] [ch(7,12),~ ~ ~ oh] [ch(9,16,4),~ ~ oh ~]>"
+patterns.chimes = "<[~ g4 [~ d5] eb5 ~ bb4 ~ ~] [~ eb5 ~ c5 ~ g4 ~ ab4] [~ f4 [~ c5] eb5 ~ g5 ~ c5] [~ d5 ~ f5 ~ [c5 bb4] ~ ~]>"
+patterns.chime_echo = "<~ ~ ~ [~ ~ ~ d5]>"
+automation = { pad = { cutoff_hz = 1850, filter_hz = 3600, reverb_send = 0.45, gain_db = -17, comb_wet = 0.34 }, keys = { cutoff_hz = 3850, gain_db = -17, reverb_send = 0.34, filter_hz = 4800, comb_wet = 0.20 }, chimes = { cutoff_hz = 5600, gain_db = -11, reverb_send = 0.32 }, hats = { filter_hz = 10700, resonance = 1.34, comb_wet = 0.54, comb_delay_ms = 3.3, vocoder_wet = 0.44 }, sub = { warmth = 0.19 } }
+
+[[arrangement.sections]]
+name = "Peak — full counterpoint"
+cycles = 4
+tracks = ["kick", "snare", "clap", "hats", "rim", "sparks", "sub", "chimes", "chime_echo", "keys", "pad"]
+patterns = { clap = "<~ ~ ~ ~ ~ [~@13 cp ~@2] ~ ~>", sparks = "~", hats = "<[ch(7,12),~ ~ ~ oh] [ch(9,16,2),~ ~ oh ~] [ch(7,12),~ ~ ~ oh] [ch(9,16,4),~ ~ oh ~]>", chimes = "<[c5 g4 [~ d5] eb5 ~ bb4 [g5 ~] [g4 ~]] [~ eb5 [~ g5] c5 ~ [g4 bb4] ~ ab4] [f4 ~ [~ c5] eb5 ~ g5 [ab5 ~] c5] [~ d5 ~ f5 ~ [c5 bb4] [f5 ~] ~]>", chime_echo = "<~ ~ ~ [~@7 d5]>", keys = "<[eb3,g3,bb3,d4,g4] [ab3,eb4,g4,bb4] [f3,ab3,c4,eb4,g4]@1.5 [bb2,f3,ab3,d4]@0.5>", pad = "<[eb3,bb3,g4] [ab2,eb3,c4,g4] [f3,c4,eb4,ab4]@1.5 [bb2,f3,d4]@0.5>", sub = "<[eb2@2 ~ eb2 ~ bb1 ~ ~] [ab1@2 ~ ab1 ~ eb2 ~ ~] [f1@2 ~ f2 ~ c2 ~ ~] [bb1@2 ~ bb1 ~ f2 ~ ~]>" }
+automation = { pad = { cutoff_hz = 2600, filter_hz = 4300, reverb_send = 0.43, gain_db = -18, comb_wet = 0.42 }, keys = { cutoff_hz = 4900, filter_hz = 6000, gain_db = -17 }, chimes = { cutoff_hz = 6500, gain_db = -10 }, hats = { filter_hz = 12500, resonance = 1.12, comb_wet = 0.46, comb_delay_ms = 5.1 }, sparks = { comb_wet = 0.51, delay_send = 0.34 }, chime_echo = { delay_send = 0.38 }, sub = { warmth = 0.27 } }
+fill = { cycles = 1, patterns = { sparks = "[cy ~ ~ [lt ht]],~ [rim*3] ~ ~", kick = "bd ~ bd ~ ~ bd ~ ~", snare = "~ ~ sd ~ [~ rim] ~ [sd cp] ~", hats = "[ch(7,12),~ ~ oh ~]" } }
+
+[[arrangement.sections]]
+name = "Outro — tapes running out"
+cycles = 8
+tracks = ["keys", "pad", "chimes"]
+patterns = { keys = "<[c3,eb4,g4,d5]@1.5 ~@0.5 [ab3,c4,eb4,g4]@1.5 [eb3,bb3]@0.5 [f3,ab3,c4,eb4]@1.5 ~@0.5 [bb2,f3,ab3,d4] ~>", pad = "<[c3,g3,bb3,eb4]@1.5 ~@0.5 [ab2,eb3,c4,g4]@1.5 [eb3,bb3]@0.5 [f3,c4,ab4]@1.5 c4@0.5 [bb2,f3,c4] ~>", chimes = "<~ ~ [~ c5 ~ ~] ~ ~ ~ ~ ~>" }
+automation = { pad = { cutoff_hz = 300, filter_hz = 940, gain_db = -31, reverb_send = 0.68, comb_wet = 0.03 }, keys = { cutoff_hz = 660, filter_hz = 1400, gain_db = -38, reverb_send = 0.66, comb_wet = 0.0 }, chimes = { cutoff_hz = 1800, gain_db = -30, reverb_send = 0.61 }, chime_echo = { delay_send = 0.15 } }
+fill = { cycles = 1, patterns = { keys = "[c3,eb4,g4]", pad = "[c3,g3,eb4]", chimes = "~" } }
+
+[mix]
+return_sidechain = { depth_db = 3.9, attack_ms = 8, hold_ms = 32, recovery_ms = 280 }
+drum_compressor = { threshold_db = -22, ratio = 1.6, attack_ms = 11, release_ms = 105 }
+synth_compressor = { threshold_db = -23, ratio = 1.55, attack_ms = 22, release_ms = 210 }
+delay_feedback_lfo = { shape = "sine", bars = 8, phase = 0.64, depth = 0.16 }
+delay_wow_lfo = { shape = "drift", bars = 3.5, depth = 0.21 }
+
+[mix.tracks.kick]
+analog = { drive_db = 9, bias = 0.15, saturation_mix = 0.55, head_db = 0, body_db = 0, cutoff_hz = 16500, soften = 0.12 }
+gain_db = -6.5
+hpf_hz = 23
+eq_hz = 255
+eq_db = -2.0
+
+[mix.tracks.snare]
+analog = { drive_db = 16, bias = 0.32, saturation_mix = 0.78, head_db = 0, body_db = 0, cutoff_hz = 13500, soften = 0.39 }
+gain_db = -11
+hpf_hz = 115
+reverb_send = 0.19
+
+[mix.tracks.snare_roll]
+analog = { drive_db = 15, bias = 0.28, saturation_mix = 0.78, head_db = 0, body_db = 0, cutoff_hz = 13500, soften = 0.37 }
+gain_db = -11
+hpf_hz = 115
+room_send = 0.13
+
+[mix.tracks.snare_ring]
+analog = { drive_db = 15, bias = 0.33, saturation_mix = 0.80, head_db = 0, body_db = 0, cutoff_hz = 13500, soften = 0.36 }
+gain_db = -11
+hpf_hz = 115
+reverb_send = 0.23
+
+[mix.tracks.clap]
+analog = { drive_db = 16, bias = 0.29, head_db = 0, body_db = 0, cutoff_hz = 13000, soften = 0.38, tolerance = 0.3 }
+gain_db = -14
+hpf_hz = 260
+room_send = 0.27
+
+[mix.tracks.hats]
+analog = { drive_db = 18, bias = 0.28, head_db = 0, body_db = 0, cutoff_hz = 13700, soften = 0.42, tolerance = 0.36, trim_db = 0.6 }
+gain_db = -13.5
+hpf_hz = 440
+high_shelf_db = -2.2
+reverb_send = 0.22
+filter = { mode = "lowpass", cutoff_hz = 9300, resonance = 0.95 }
+comb = { delay_ms = 4.1, feedback = 0.55, feedforward = 0.84, damping_hz = 6600, stereo_spread = 0.17, wet = 0.10 }
+vocoder = { bands = 14, low_hz = 400, high_hz = 14000, carrier = "white", attack_ms = 0.66, release_ms = 91, wet = 0.32, depth = 1.05, enhance = 0.32 }
+
+[mix.tracks.sparks]
+analog = { drive_db = 17, bias = 0.32, head_db = 0, body_db = 0, cutoff_hz = 13800, soften = 0.36, tolerance = 0.34 }
+gain_db = -15
+pan = -0.34
+hpf_hz = 95
+reverb_send = 0.38
+room_send = 0.28
+filter = { mode = "bandpass", cutoff_hz = 4700, resonance = 0.71 }
+comb = { delay_ms = 6.2, feedback = 0.43, feedforward = 0.68, damping_hz = 5500, stereo_spread = 0.15, wet = 0.12 }
+
+[mix.tracks.rim]
+analog = { drive_db = 16, bias = 0.32, head_db = 0, body_db = 0, cutoff_hz = 13700, soften = 0.27 }
+gain_db = -24
+pan = -0.11
+hpf_hz = 250
+room_send = 0.52
+
+[mix.tracks.rim_cue]
+analog = { drive_db = 15, bias = 0.33, head_db = 0, body_db = 0, cutoff_hz = 13700, soften = 0.27 }
+gain_db = -16
+pan = -0.17
+hpf_hz = 220
+room_send = 0.54
+delay_send = 0.23
+
+[mix.tracks.sub]
+gain_db = -8.5
+hpf_hz = 25
+sidechain = { depth_db = 3, attack_ms = 2, hold_ms = 40, recovery_ms = 100 }
+bass_harmonics_db = -16
+
+[mix.tracks.chimes]
+filter = { mode = "lowpass", cutoff_hz = 4300, resonance = 0.79 }
+analog_parallel = { highpass_hz = 750, lowpass_hz = 3450, gain_db = 10, warmth = { drive_db = 28, bias = 0.40, saturation_mix = 1, head_db = 0, body_db = 0, cutoff_hz = 14200, soften = 0.13, tolerance = 0.34, wow = 0.36 } }
+analog_send = 0.29
+gain_db = -14
+pan = 0.13
+hpf_hz = 170
+reverb_send = 0.37
+duck = 0.18
+
+[mix.tracks.chime_echo]
+filter = { mode = "lowpass", cutoff_hz = 4700, resonance = 0.83 }
+analog_parallel = { highpass_hz = 750, lowpass_hz = 3450, gain_db = 10, warmth = { drive_db = 27, bias = 0.39, saturation_mix = 1, head_db = 0, body_db = 0, cutoff_hz = 14200, soften = 0.16, tolerance = 0.36, wow = 0.46 } }
+analog_send = 0.37
+gain_db = -13.5
+pan = 0.13
+hpf_hz = 170
+reverb_send = 0.24
+delay_send = 0.33
+
+[mix.tracks.keys]
+analog_parallel = { highpass_hz = 750, lowpass_hz = 3450, gain_db = 14, warmth = { drive_db = 28, bias = 0.46, saturation_mix = 1, head_db = 0, body_db = 0, cutoff_hz = 14100, soften = 0.15, tolerance = 0.40, wow = 0.45 } }
+analog_send = 0.37
+gain_db = -16
+pan = -0.17
+hpf_hz = 150
+reverb_send = 0.45
+sidechain = { depth_db = 3.2, attack_ms = 9, hold_ms = 21, recovery_ms = 245 }
+filter = { mode = "lowpass", cutoff_hz = 2920, resonance = 0.90 }
+comb = { delay_ms = 5.5, feedback = 0.44, feedforward = 0.78, damping_hz = 4800, stereo_spread = 0.16, wet = 0.12 }
+
+[mix.tracks.pad]
+analog_parallel = { highpass_hz = 750, lowpass_hz = 3450, gain_db = 16, warmth = { drive_db = 29, bias = 0.44, saturation_mix = 1, head_db = 0, body_db = 0, cutoff_hz = 13800, soften = 0.17, tolerance = 0.49, wow = 0.64 } }
+analog_send = 0.46
+gain_db = -21
+hpf_hz = 115
+reverb_send = 0.58
+sidechain = { depth_db = 4.3, attack_ms = 12, hold_ms = 26, recovery_ms = 295 }
+filter = { mode = "lowpass", cutoff_hz = 1650, resonance = 1.13 }
+comb = { delay_ms = 5.0, feedback = 0.51, feedforward = 0.82, damping_hz = 4200, stereo_spread = 0.23, wet = 0.16 }
+
+[mix.analog_return]
+delay = { beats = 0.1875, feedback = 0.39, highpass_hz = 575, lowpass_hz = 3700, wow = 0.64, return_gain = 0.85 }
+color = { highpass_hz = 730, lowpass_hz = 3300, gain_db = 13, warmth = { drive_db = 28, bias = 0.42, saturation_mix = 0.86, head_db = 0, body_db = 0, cutoff_hz = 14300, soften = 0.20, tolerance = 0.52, wow = 0.49 } }
+
+[mix.delay]
+beats = 0.75
+feedback = 0.36
+lowpass_hz = 3500
+highpass_hz = 205
+wow = 0.28
+return_gain = 0.74
+
+[mix.reverb]
+pre_delay_ms = 27
+decay_seconds = 4.5
+damping_hz = 4100
+return_gain = 0.62
+
+[mix.room]
+highpass_hz = 250
+pre_delay_ms = 20
+decay_seconds = 0.45
+damping_hz = 3550
+return_gain = 0.68
+
+[mix.delay_reverb]
+pre_delay_ms = 16
+decay_seconds = 2
+damping_hz = 2300
+return_gain = 0.53
+
+[master]
+target_lufs = -14
+ceiling_dbtp = -1.5
+glue = 0.45
+analog = { drive_db = 9, bias = 0.24, saturation_mix = 0.68, blend = 0.42, head_db = 0, body_db = 0, cutoff_hz = 18500, soften = 0.10, hiss_db = -60, tolerance = 0.18 }

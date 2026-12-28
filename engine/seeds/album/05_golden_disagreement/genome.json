@@ -1,0 +1,11 @@
+{
+  "seed_offset": 8,
+  "math_start_offset": 7,
+  "math_pulse_scale": 0.91,
+  "math_surprise_scale": 1.35,
+  "math_form_block_scale": 1.24,
+  "math_partial_offset": 1,
+  "math_tilt_scale": 0.91,
+  "filter_cutoff_scale": 1.06,
+  "master_glue": 0.47
+}
