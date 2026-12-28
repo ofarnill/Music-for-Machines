@@ -9,7 +9,8 @@
 | 05 | [Golden Disagreement](05-golden-disagreement/README.md) | [Sketch](05-golden-disagreement/golden_disagreement_full.strudel.js) |
 
 - Strudel: pattern sketches.
-- Full synths, mix, and master: private Rust engine.
+- Full synths, mix, and master: Rust engine in [engine/](engine/) (MIT).
+- Render a track: `cd engine && cargo run --release -- render seeds/album/01_recursive_wake/song.toml -o renders/01_recursive_wake.wav` (other seeds in [engine/seeds/album](engine/seeds/album/)).
 
 ## Playback
 
