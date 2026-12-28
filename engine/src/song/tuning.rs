@@ -40,7 +40,7 @@ fn ratio(text: &str) -> Option<f64> {
     Some(a.trim().parse::<f64>().ok()? / b.trim().parse::<f64>().ok()?)
 }
 
-fn scala(source: &str) -> Option<Vec<f64>> {
+pub(super) fn scala(source: &str) -> Option<Vec<f64>> {
     let mut lines = source
         .lines()
         .map(|line| line.split('!').next().unwrap_or("").trim())
