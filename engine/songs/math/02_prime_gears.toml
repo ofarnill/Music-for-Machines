@@ -1,0 +1,110 @@
+[meta]
+title = "Prime Gears"
+bpm = 128
+seed = 202
+tail_seconds = 4
+
+[tracks.kit]
+instrument = "tr606"
+generate = { type = "prime_polyrhythm", steps_per_cycle = 16, lanes = [{ token = "bd", period = 7 }, { token = "rs", period = 5 }, { token = "ch", period = 3 }, { token = "cp", period = 23 }] }
+modulation = [
+    { target = "drum_tone", curve = { shape = "fractal", bars = 4, depth = 0.6 } },
+    { target = "drum_decay", curve = { shape = "drift", bars = 1, depth = 0.4 } },
+    { target = "velocity", curve = { shape = "drift", bars = 0.5, depth = 0.2 } },
+]
+
+[tracks.snare]
+instrument = "tr606"
+pattern = "~ sd ~ sd"
+
+[tracks.lead]
+instrument = "soft_sine"
+generate = { type = "prime_polyrhythm", steps_per_cycle = 16, lanes = [{ token = "a4", period = 11 }, { token = "c5", period = 13 }, { token = "e5", period = 17 }, { token = "b5", period = 19 }] }
+tone = { series = "primes", partials = 6, tilt = 1.2, attack_ms = 2, decay_ms = 160, sustain = 0.15, release_ms = 220 }
+modulation = [
+    { target = "filter_hz", curve = { shape = "fractal", bars = 4, depth = 2200 } },
+    { target = "cutoff_hz", curve = { shape = "sine", bars = 8, depth = 1100 } },
+    { target = "decay_ms", curve = { shape = "fractal", bars = 2, depth = 180 } },
+    { target = "velocity", curve = { shape = "infinity_series", bars = 0.25, depth = 0.3 } },
+    { target = "delay_send", curve = { shape = "swell", bars = 4, depth = 0.2 } },
+    { target = "gain_db", curve = { shape = "drift", bars = 0.5, depth = 1.5 } },
+]
+
+[tracks.bass]
+instrument = "sub_bass"
+generate = { type = "prime_polyrhythm", steps_per_cycle = 8, lanes = [{ token = "a1", period = 5 }, { token = "e2", period = 13 }] }
+tone = { release_ms = 140 }
+
+[tracks.pad]
+instrument = "ambient_pad"
+pattern = "<[a2,e3,b3,c4] [f2,c3,g3,a3]>/4"
+tone = { series = "harmonic", partials = 5 }
+modulation = [
+    { target = "cutoff_hz", curve = { shape = "fractal", bars = 8, depth = 1500 } },
+    { target = "detune", curve = { shape = "sine", bars = 5, depth = 0.004 } },
+    { target = "warmth", curve = { shape = "drift", bars = 3, depth = 0.6 } },
+]
+
+[[arrangement.sections]]
+name = "One"
+cycles = 4
+tracks = ["lead","pad"]
+
+[[arrangement.sections]]
+name = "Mesh"
+cycles = 8
+tracks = ["lead","pad","kit","bass"]
+
+[[arrangement.sections]]
+name = "Turn"
+cycles = 12
+tracks = ["lead","pad","kit","bass","snare"]
+automation = { lead = { cutoff_hz = 7000 } }
+[[arrangement.sections]]
+name = "Release"
+cycles = 4
+tracks = ["lead","pad","kit"]
+automation = { lead = { cutoff_hz = 1800 } }
+[mix]
+delay_feedback_lfo = { shape = "fractal", bars = 8, depth = 0.18 }
+delay_wow_lfo = { shape = "drift", bars = 3.5, depth = 0.2 }
+tape_warble = { wow_hz = 0.31, wow_cents = 6, flutter_hz = 6.1, flutter_cents = 1.8, drift_cents = 3 }
+noise_bed = { level_db = -46 }
+return_sidechain = { depth_db = 3.5, attack_ms = 8, hold_ms = 30, recovery_ms = 260 }
+
+[mix.tracks.lead]
+gain_db = -11
+hpf_hz = 140
+delay_send = 0.25
+reverb_send = 0.3
+filter = { mode = "lowpass", cutoff_hz = 3800, resonance = 0.9 }
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.pad]
+gain_db = -16
+hpf_hz = 110
+reverb_send = 0.45
+duck = 0.25
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.bass]
+gain_db = -10
+hpf_hz = 25
+sidechain = { depth_db = 4 }
+bass_harmonics_db = -16
+
+[mix.tracks.snare]
+gain_db = -12
+hpf_hz = 115
+reverb_send = 0.2
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[mix.tracks.kit]
+gain_db = -9
+hpf_hz = 25
+room_send = 0.2
+analog = { drive_db = 14, bias = 0.26, saturation_mix = 0.7, head_db = 0.4, body_db = 1.2, cutoff_hz = 13200, soften = 0.3, tolerance = 0.25 }
+
+[master]
+target_lufs = -14
+analog = { drive_db = 8, bias = 0.18, saturation_mix = 0.5, head_db = 0.5, body_db = 0.8, cutoff_hz = 16500, soften = 0.15 }

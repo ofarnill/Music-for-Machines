@@ -1,0 +1,11 @@
+{
+  "seed_offset": 5,
+  "math_start_offset": 3,
+  "math_form_block_scale": 1.4,
+  "math_partial_offset": -1,
+  "math_tilt_scale": 1.13,
+  "mod_rate_scale": 1.16,
+  "reverb_decay_scale": 1.15,
+  "sub_gain_offset_db": 0.8,
+  "master_glue": 0.36
+}

@@ -1,0 +1,147 @@
+[meta]
+title = "Fibonacci Reservoir"
+bpm = 76
+beats_per_cycle = 3
+seed = 132134
+tail_seconds = 5.4
+tuning_root = "a"
+tuning = "just"
+
+[tracks.lead]
+instrument = "soft_sine"
+generate = { type = "sequence", sequence = "fibonacci", tokens = ["a4","e4"], steps = 6, start = 13, cycles = 32 }
+form = { sequence = "fibonacci", block = 2, offset = 4 }
+tone = { series = "fibonacci", partials = 5, tilt = 2.2, attack_ms = 52, decay_ms = 540, sustain = 0.26, release_ms = 590, velocity_color = 0.66 }
+modulation = [
+    { target = "filter_hz", curve = { shape = "fractal", bars = 7, depth = 1046 } },
+    { target = "decay_ms", curve = { shape = "fractal", bars = 4.2, depth = 140 } },
+    { target = "velocity", curve = { shape = "sample_and_hold", bars = 0.125, depth = 0.41 } },
+    { target = "delay_send", curve = { shape = "swell", bars = 9.8, depth = 0.25 } },
+    { target = "delay_send", curve = { shape = "infinity_series", bars = 0.5, depth = 0.14 } },
+    { target = "warmth", curve = { shape = "drift", bars = 5.6, depth = 0.58 } },
+]
+
+[tracks.halo]
+instrument = "ambient_pad"
+tuned_send = 0.36
+pattern = "<[a2,e3,b3,c4] [f2,c3,a3,e4] [d3,a3,e4,f4] [g2,d3,a3,b3] [c3,g3,b3,d4]>/3"
+tone = { series = "fibonacci", partials = 5, tilt = 2.32, attack_ms = 780, decay_ms = 1450, sustain = 0.64, release_ms = 1600 }
+modulation = [{ target = "cutoff_hz", curve = { shape = "fractal", bars = 10, depth = 1600 } }, { target = "warmth", curve = { shape = "swell", bars = 13, depth = 0.75 } }]
+
+[tracks.sub]
+instrument = "sub_bass"
+pattern = "<[a1 ~ ~] [a1 ~ e2] f1 [~ d2 ~] [g1 ~ ~] [a1 ~ c2]>"
+modulation = [
+    { target = "gain_db", curve = { shape = "sine", bars = 12.6, depth = 1.25 } },
+    { target = "cutoff_hz", curve = { shape = "drift", bars = 4.2, depth = 180 } },
+]
+
+[tracks.kick]
+instrument = "tr606"
+pattern = "<[[bd ~ ~] [~ ~ ~]] [[bd ~ ~] [~ bd ~]] [[bd ~ ~] [~ ~ bd]]>"
+
+[tracks.snare]
+instrument = "tr606"
+pattern = "<[[~ ~ ~] [sd ~ ~]] [[~ rs ~] [sd ~ ~]] [[~ ~ ~] [~ sd ~]]>"
+modulation = [
+    { target = "drum_decay", curve = { shape = "sample_and_hold", bars = 0.125, depth = 0.23 } },
+    { target = "pitch_semitones", curve = { shape = "sample_and_hold", bars = 0.125, depth = 1.1 } },
+]
+
+[tracks.hats]
+instrument = "tr606"
+generate = { type = "sequence", sequence = "fibonacci", tokens = ["~","ch"], steps = 9, start = 21, cycles = 32, surprise = { action = "rest", count = 17 } }
+linear_choke = true
+transforms = [{ type = "humanize", timing_ms = 9, velocity = 0.24 }]
+modulation = [
+    { target = "pitch_semitones", curve = { shape = "sample_and_hold", bars = 0.125, depth = 2.7 } },
+    { target = "drum_decay", curve = { shape = "sample_and_hold", bars = 0.125, depth = 0.48 } },
+    { target = "velocity", curve = { shape = "sample_and_hold", bars = 0.125, depth = 0.34 } },
+    { target = "drum_tone", curve = { shape = "fractal", bars = 2.8, depth = 0.14 } },
+    { target = "filter_hz", curve = { shape = "fractal", bars = 7, depth = 1900 } },
+    { target = "comb_delay_ms", curve = { shape = "triangle", bars = 9.8, depth = 2.7 } },
+    { target = "vocoder_release_ms", curve = { shape = "drift", bars = 0.375, depth = 71 } },
+    { target = "vocoder_wet", curve = { shape = "swell", bars = 4.2, depth = 0.14 } },
+]
+
+[[arrangement.sections]]
+name = "Surface tension"
+cycles = 5
+tracks = ["lead", "halo", "sub", "hats"]
+
+[[arrangement.sections]]
+name = "Reservoir fills"
+cycles = 8
+tracks = ["lead", "halo", "sub", "kick", "hats"]
+
+[[arrangement.sections]]
+name = "Overflow"
+cycles = 8
+tracks = ["lead", "halo", "sub", "kick", "snare", "hats"]
+bpm_end = 82
+
+[[arrangement.sections]]
+name = "Backwash"
+cycles = 5
+tracks = ["lead", "halo", "sub", "hats"]
+bpm_end = 72
+
+[[arrangement.sections]]
+name = "Evaporation"
+cycles = 3
+tracks = ["lead", "halo"]
+
+[mix]
+tape_warble = { wow_hz = 0.32, wow_cents = 12, flutter_hz = 6.7, flutter_cents = 1.6, drift_cents = 2.4 }
+noise_bed = { level_db = -42, crackle = 0.13 }
+delay_feedback_lfo = { shape = "fractal", bars = 8.4, depth = 0.18 }
+reverb = { decay_seconds = 5.2 }
+return_sidechain = { depth_db = 3.4, attack_ms = 7, hold_ms = 27, recovery_ms = 220 }
+drum_compressor = { threshold_db = -17.0, ratio = 2.3, attack_ms = 9, release_ms = 95 }
+synth_compressor = { threshold_db = -21.0, ratio = 1.7, attack_ms = 21, release_ms = 165 }
+tuned_reverb = { combs = 6, feedback = 0.79, damping_hz = 4100, return_gain = 0.34 }
+tuned_chord_track = "halo"
+
+[mix.tracks.lead]
+gain_db = -14
+hpf_hz = 135
+reverb_send = 0.43
+delay_send = 0.34
+filter = { mode = "lowpass", cutoff_hz = 2050, resonance = 1.04 }
+analog = { drive_db = 13, bias = 0.22, saturation_mix = 0.68, body_db = 1.2, soften = 0.29 }
+
+[mix.tracks.halo]
+gain_db = -17
+hpf_hz = 116
+reverb_send = 0.47
+delay_send = 0.18
+duck = 0.24
+analog = { drive_db = 15, bias = 0.27, saturation_mix = 0.72, body_db = 1.6, soften = 0.35 }
+
+[mix.tracks.sub]
+gain_db = -10
+hpf_hz = 23
+sidechain = { depth_db = 4.4 }
+bass_harmonics_db = -17
+
+[mix.tracks.kick]
+gain_db = -7
+hpf_hz = 23
+analog = { drive_db = 12, bias = 0.21, saturation_mix = 0.61, body_db = 0.8 }
+
+[mix.tracks.snare]
+gain_db = -12
+hpf_hz = 151
+reverb_send = 0.18
+
+[mix.tracks.hats]
+gain_db = -16
+hpf_hz = 480
+reverb_send = 0.16
+filter = { mode = "lowpass", cutoff_hz = 5100, resonance = 0.88 }
+comb = { delay_ms = 8.4, feedback = 0.32, feedforward = 0.72, damping_hz = 5400, stereo_spread = 0.16, wet = 0.16 }
+vocoder = { bands = 14, low_hz = 390, high_hz = 13200, carrier = "pink", attack_ms = 0.74, release_ms = 117, wet = 0.26, depth = 1.0, enhance = 0.29 }
+
+[master]
+target_lufs = -14
+analog = { drive_db = 9, bias = 0.18, saturation_mix = 0.58, body_db = 1.0, cutoff_hz = 15400, soften = 0.22 }
