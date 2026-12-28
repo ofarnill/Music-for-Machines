@@ -1,59 +1,67 @@
-// Strudel sketch; Rust renders the synths, automation, exact swing, collisions and mix.
 setcps(0.7473445256551107)
 
+const infinity = (n) => {
+  if (n === 0) return 0
+  const half = infinity(Math.floor(n / 2))
+  return n % 2 === 0 ? -half : 1 + half
+}
+
+const pitchAt = (scale, degree) => {
+  const register = Math.floor(degree / scale.length)
+  const pitch = scale[degree - register * scale.length]
+  return pitch.slice(0, -1) + (Number(pitch.slice(-1)) + register)
+}
+
+const grid = (cycles, steps, token) =>
+  mini('<' + Array.from({ length: cycles }, (_, cycle) => {
+    const bar = Array.from({ length: steps }, (_, step) => token(cycle * steps + step, step))
+    return '[' + bar.join(' ') + ']'
+  }).join(' ') + '>')
+
+const euclidean = (pulses, steps) =>
+  Array.from({ length: steps }, (_, step) => (step * pulses) % steps < pulses)
+
+const melody = (cycles, rhythm, offset, scale) => {
+  let hit = 0
+  return grid(cycles, rhythm.length, (_, step) => {
+    if (!rhythm[step]) return '~'
+    const index = hit++
+    return pitchAt(scale, infinity(index + offset))
+  })
+}
+
+const cycleMask = (cycles, enabled) =>
+  mini('<' + Array.from({ length: cycles }, (_, cycle) => Number(enabled(cycle))).join(' ') + '>')
+
+const isPrime = (n) => {
+  if (n < 2) return false
+  for (let divisor = 2; divisor * divisor <= n; divisor++) {
+    if (n % divisor === 0) return false
+  }
+  return true
+}
+
+const pitchSet = ['bb3', 'c#4', 'f4', 'ab4', 'c5']
+const leadNotes = melody(48, euclidean(3, 16), 0, pitchSet)
+const primeGate = cycleMask(154, (cycle) => !isPrime(cycle + 4))
+const percussionCycle = (sample, steps) => '{' + sample + ' ~'.repeat(steps - 1) + '}%20'
+const coprimeLoops = [['rs', 5], ['lt', 7], ['ht', 11]]
+  .map(([sample, steps]) => percussionCycle(sample, steps)).join(',')
+
+const percussion = s(mini(coprimeLoops)).mask(primeGate).gain(0.1960)
+const bass = note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").gain(0.2923)
+const kick = s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").gain(0.6196)
+const hats = s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").gain(0.2199)
+const lead = note(leadNotes).s("sine").gain(0.2239)
+const snare = s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").gain(0.3485)
+
 arrange(
-  [12, stack(
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").gain(0.2923),
-    s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").gain(0.6196),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").gain(0.2199),
-  )],
-  [24, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(12).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(12).gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").early(12).gain(0.2923),
-    s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").early(12).gain(0.6196),
-    s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").early(12).gain(0.3485),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(12).gain(0.2199),
-  )],
-  [12, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(36).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(36).gain(0.1960),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(36).gain(0.2199),
-    s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").early(36).gain(0.3485),
-  )],
-  [24, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(48).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(48).gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").early(48).gain(0.2923),
-    s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").early(48).gain(0.6196),
-    s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").early(48).gain(0.3485),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(48).gain(0.2199),
-  )],
-  [16, stack(
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(72).gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").early(72).gain(0.2923),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(72).gain(0.2199),
-  )],
-  [16, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(88).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(88).gain(0.1960),
-    s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").early(88).gain(0.6196),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(88).gain(0.2199),
-    s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").early(88).gain(0.3485),
-  )],
-  [32, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(104).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(104).gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").early(104).gain(0.2923),
-    s("<[bd ~ ~ bd ~ ~ bd ~] [bd ~ bd ~ ~ bd ~ ~] [bd ~ ~ ~ bd ~ ~ bd] [bd ~ ~ bd ~ bd ~ ~]>").early(104).gain(0.6196),
-    s("<[~ ~ sd ~ ~ sd ~ ~] [~ ~ sd ~ [sd ~] ~ ~ sd] [~ ~ ~ sd ~ ~ sd ~] [~ ~ sd ~ ~ ~ sd ~]>").early(104).gain(0.3485),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(104).gain(0.2199),
-  )],
-  [18, stack(
-    note("<[bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ bb2 ~ ~ ~ ~] [c#5 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c#4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ f4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f3 ~ ~ ~ ~ c5 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ ab4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab3 ~ ~ ~ ~] [ab4 ~ ~ ~ ~ ~ c#4 ~ ~ ~ ~ bb3 ~ ~ ~ ~] [c#3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ ab4 ~ ~ ~ ~] [ab3 ~ ~ ~ ~ ~ bb4 ~ ~ ~ ~ c#3 ~ ~ ~ ~] [c3 ~ ~ ~ ~ ~ f5 ~ ~ ~ ~ c4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [f4 ~ ~ ~ ~ ~ c4 ~ ~ ~ ~ f3 ~ ~ ~ ~] [c5 ~ ~ ~ ~ ~ bb3 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [c4 ~ ~ ~ ~ ~ f4 ~ ~ ~ ~ c#4 ~ ~ ~ ~] [bb3 ~ ~ ~ ~ ~ ab3 ~ ~ ~ ~ ab4 ~ ~ ~ ~]>").s("sine").early(136).gain(0.2239),
-    s("{rs ~ ~ ~ ~}%20,{lt ~ ~ ~ ~ ~ ~}%20,{ht ~ ~ ~ ~ ~ ~ ~ ~ ~ ~}%20").mask("<1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1 1 1 1 0>").early(136).gain(0.1960),
-    note("<[bb1 ~ bb1 f2] [~ bb1 ~ ab1] [gb1 ~ db2 ~] [bb1 f2 ~ bb1] [ab1 ~ bb1 ~]>").s("sine").early(136).gain(0.2923),
-    s("<[hh ~ ho hh ~ hh hh ~] [hh ~ hh [hh hh] ~ ho hh hh] [hh hh ~ hh ho ~ hh ~] [~ hh hh ho hh ~ hh hh]>").early(136).gain(0.2199),
-  )],
+  [12, stack(percussion, bass, kick, hats)],
+  [24, stack(lead, percussion, bass, kick, snare, hats).early(12)],
+  [12, stack(lead, percussion, hats, snare).early(36)],
+  [24, stack(lead, percussion, bass, kick, snare, hats).early(48)],
+  [16, stack(percussion, bass, hats).early(72)],
+  [16, stack(lead, percussion, kick, hats, snare).early(88)],
+  [32, stack(lead, percussion, bass, kick, snare, hats).early(104)],
+  [18, stack(lead, percussion, bass, hats).early(136)],
 )
