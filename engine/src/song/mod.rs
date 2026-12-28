@@ -50,6 +50,28 @@ fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(SongError(message.into()))
 }
 
+pub(crate) fn inline_scala(text: String, directory: &Path) -> Result<String> {
+    let mut score: toml::Value = toml::from_str(&text).map_err(|e| SongError(e.to_string()))?;
+    let Some(meta) = score.get_mut("meta").and_then(toml::Value::as_table_mut) else {
+        return Ok(text);
+    };
+    let Some(path) = meta.get("tuning_scl").and_then(toml::Value::as_str) else {
+        return Ok(text);
+    };
+    if meta.contains_key("tuning_ratios") {
+        return invalid("choose tuning_ratios or tuning_scl, not both");
+    }
+    let scala = std::fs::read_to_string(directory.join(path))
+        .map_err(|e| SongError(format!("cannot read Scala file {path}: {e}")))?;
+    let ratios = tuning::scala(&scala).ok_or_else(|| SongError("invalid Scala scale".into()))?;
+    meta.remove("tuning_scl");
+    meta.insert(
+        "tuning_ratios".into(),
+        toml::Value::try_from(ratios).map_err(|e| SongError(e.to_string()))?,
+    );
+    toml::to_string_pretty(&score).map_err(|e| SongError(e.to_string()))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Source {

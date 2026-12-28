@@ -9,7 +9,7 @@ cargo run --release -- render songs/midnight_606.toml -o renders/song.wav
 cargo test
 ```
 
-The default WAV is 24-bit; pass `--bit-depth 16` for 16-bit PCM. To make a listening copy: `ffmpeg -i renders/midnight_606.wav -c:a libmp3lame -b:a 320k renders/midnight_606.mp3`. Paste the exported JS into [strudel.cc](https://strudel.cc) for a sketch of the score, not the Rust audio.
+`render` and `demo` write a 24-bit PCM WAV master and a neighboring `<name>.song.toml` with the score used to render it. External Scala tunings are stored as inline ratios so the saved score still works without the scale file. Passing `--bit-depth 16` keeps the requested 16-bit listening WAV and also writes `<name>.master.wav` in 24-bit. To make an MP3 listening copy from the default master: `ffmpeg -i renders/midnight_606.wav -c:a libmp3lame -b:a 320k renders/midnight_606.mp3`. Paste the exported JS into [strudel.cc](https://strudel.cc) for a sketch of the score, not the Rust audio.
 
 ## Audio-reactive reels
 
@@ -141,6 +141,13 @@ separate answer key. Pass `--genome genome.json` to start from custom controls
 instead of the defaults; omitted fields use the defaults. Variant zero uses
 those controls, and the rest of the population mutates from it. See
 [`seeds/album/`](seeds/album/) for five starting points and a run command.
+
+Each generation's `renders/` keeps the 24-bit WAV master, the exact applied
+`<variant>.song.toml` (including any preview shortening), and
+`<variant>.genome.json` next to the listening WAV. With the default 16-bit
+listening files, the master is `<variant>.master.wav`; with `--bit-depth 24`,
+the listening WAV is also the master. Share only the anonymous files from
+`blind/` and `pairs.json` with listeners.
 
 The math genes change sequence start (`math_start_offset`), infinity-series
 density (`math_pulse_scale`), prime-lane speed without changing the prime

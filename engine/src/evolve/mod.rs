@@ -10,7 +10,11 @@ use clap::{Args, Subcommand};
 use rayon::prelude::*;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
-use crate::{parse_bits, song::Song, wav};
+use crate::{
+    parse_bits,
+    render_files::RenderFiles,
+    song::{self, Song},
+};
 
 use genome::{apply_genome, Genome, Rng};
 use panel::{
@@ -124,9 +128,8 @@ fn load_base(dir: &Path) -> Result<String, Box<dyn Error>> {
         .get_mut("meta")
         .and_then(|meta| meta.get_mut("tuning_scl"))
     {
-        let path = dir.join("tuning.scl").canonicalize()?;
-        *reference = toml::Value::String(path.to_str().ok_or("Scala path is not UTF-8")?.into());
-        return Ok(toml::to_string(&score)?);
+        *reference = toml::Value::String("tuning.scl".into());
+        return Ok(song::inline_scala(toml::to_string(&score)?, dir)?);
     }
     Ok(text)
 }
@@ -141,15 +144,16 @@ fn render_variant(
     let song = Song::parse(&score)?;
     fs::write(
         dir.join("scores").join(format!("{}.toml", genome.id)),
-        score,
+        &score,
     )?;
     let rendered = song.render()?;
-    wav::write(
-        &dir.join("renders").join(format!("{}.wav", genome.id)),
+    let output = dir.join("renders").join(format!("{}.wav", genome.id));
+    RenderFiles::new(&output, config.bit_depth).write(
         &rendered.audio,
         song.meta.sample_rate,
-        config.bit_depth,
+        &score,
     )?;
+    write_json(&output.with_extension("genome.json"), genome)?;
     Ok(())
 }
 
@@ -426,6 +430,7 @@ pub(super) fn run(args: EvolveArgs) -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::render_files::tests::assert_master;
 
     struct TempDir(PathBuf);
 
@@ -433,6 +438,52 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    fn assert_variant_artifacts(folder: &Path, genomes: &[Genome], base: &str) {
+        for genome in genomes {
+            let output = folder.join("renders").join(format!("{}.wav", genome.id));
+            assert_master(&output.with_extension("master.wav"));
+            let expected = apply_genome(base, genome, Some(1)).unwrap();
+            let score = fs::read_to_string(output.with_extension("song.toml")).unwrap();
+            assert_eq!(score, expected);
+            assert_eq!(
+                score,
+                fs::read_to_string(folder.join("scores").join(format!("{}.toml", genome.id)))
+                    .unwrap()
+            );
+            let saved: Genome = read_json(&output.with_extension("genome.json")).unwrap();
+            assert_eq!(
+                serde_json::to_value(saved).unwrap(),
+                serde_json::to_value(genome).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn album_seed_keeps_a_master_and_the_applied_inputs() {
+        let temp = crate::render_files::tests::TempDir::new();
+        let album = Path::new(env!("CARGO_MANIFEST_DIR")).join("seeds/album/01_recursive_wake");
+        let song = album.join("song.toml");
+        let out = temp.0.join("album");
+        init(
+            &song,
+            Some(&album.join("genome.json")),
+            &out,
+            RunConfig {
+                pop: 2,
+                seed: 3611,
+                sigma: 0.25,
+                preview_cycles: Some(1),
+                max_pairs: Some(1),
+                bit_depth: 16,
+            },
+        )
+        .unwrap();
+        let generation = gen_dir(&out, 0);
+        let genomes: Vec<Genome> = read_json(&generation.join("genomes.json")).unwrap();
+        assert_eq!(genomes.len(), 2);
+        assert_variant_artifacts(&generation, &genomes, &fs::read_to_string(song).unwrap());
     }
 
     #[test]
@@ -470,6 +521,7 @@ mod tests {
         assert_eq!(fs::read_to_string(out.join("base.toml")).unwrap(), text);
         let initial = gen_dir(&out, 0);
         let founders: Vec<Genome> = read_json(&initial.join("genomes.json")).unwrap();
+        assert_variant_artifacts(&initial, &founders, &text);
         assert_eq!(founders[0].id, "g000_v000");
         assert_eq!(founders[0].generation, 0);
         assert!(founders[0].parents.is_empty());
@@ -513,6 +565,7 @@ mod tests {
         let scores: Vec<VariantScore> = read_json(&initial.join("leaderboard.json")).unwrap();
         let next = gen_dir(&out, 1);
         let next_genomes: Vec<Genome> = read_json(&next.join("genomes.json")).unwrap();
+        assert_variant_artifacts(&next, &next_genomes, &text);
         assert_eq!(next_genomes.len(), 3);
         assert_eq!(next_genomes[0].id, scores[0].genome_id);
         assert_eq!(next_genomes[1].id, scores[1].genome_id);

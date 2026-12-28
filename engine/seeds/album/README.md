@@ -29,3 +29,8 @@ the form. Send the audio files from `gen_000/pairs.json` to listeners without
 the answer key; use `evolve record --help` and `evolve breed --help` to import
 their verdicts and render the next generation. No listener API key is needed
 by the engine; ratings are supplied by the panel.
+
+Keep the selected variant's 24-bit WAV master, `.song.toml`, and
+`.genome.json` together from the generation's `renders/` directory. With
+the default settings, use `<variant>.master.wav` for release or MP3 encoding;
+`<variant>.wav` and the anonymous A/B files are 16-bit listening copies.
